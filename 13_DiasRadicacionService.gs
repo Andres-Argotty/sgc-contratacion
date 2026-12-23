@@ -275,6 +275,7 @@ function festivosDe_(anio) {
   festivos.push(trasladarLunes_(new Date(anio, 0, 6)));    // Reyes Magos — 6 ene
   festivos.push(trasladarLunes_(new Date(anio, 2, 19)));   // San José — 19 mar
   festivos.push(trasladarLunes_(new Date(anio, 5, 29)));   // San Pedro y San Pablo — 29 jun
+  festivos.push(trasladarLunes_(new Date(anio, 6, 9)));    // Nuestra Señora del Rosario de Chiquinquirá — primer lunes desde 9 jul (Ley 2578 de 2026)
   festivos.push(trasladarLunes_(new Date(anio, 7, 15)));   // Asunción — 15 ago
   festivos.push(trasladarLunes_(new Date(anio, 9, 12)));   // Día de la Raza — 12 oct
   festivos.push(trasladarLunes_(new Date(anio, 10, 1)));   // Todos los Santos — 1 nov
@@ -410,6 +411,7 @@ function esHabil_(fecha) {
  *   Corpus Christi ............. 2027-05-31 (lun)
  *   Sagrado Corazón ............ 2027-06-07 (lun)
  *   San Pedro y San Pablo ...... 2027-07-05 (lun, trasladado)
+ *   N. Sra. del Rosario de Chiquinquirá  2027-07-12 (lun, 9 jul es vie; Ley 2578 de 2026)
  *   Independencia .............. 2027-07-20
  *   Batalla de Boyacá .......... 2027-08-07 (sáb)
  *   Asunción ................... 2027-08-16 (lun, trasladado)
@@ -429,7 +431,7 @@ function testFestivos2027() {
 
   var festivos = DiasRadicacionService.calcularFestivos(2027);
 
-  Logger.log("Total festivos: " + festivos.length);
+  Logger.log("Total festivos: " + festivos.length + " (esperado 19)");
 
   festivos.forEach(function (f) {
 
