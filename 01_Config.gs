@@ -76,10 +76,10 @@ const CONFIG = Object.freeze({
   sheets: Object.freeze({
 
     // Hoja donde el formulario de Google deposita las respuestas crudas.
-    respuestas: "Respuestas de formulario",
+    respuestas: "Respuestas de formulario 5",
 
     // Hoja de seguimiento / consolidado operativo del área (entidad solicitud).
-    seguimiento: "Seguimiento",
+    seguimiento: "SEGUIMIENTO 2027",
 
     // Hoja opcional de trazabilidad / bitácora de eventos.
     trazabilidad: "Trazabilidad"
