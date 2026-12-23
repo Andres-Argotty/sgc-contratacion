@@ -21,7 +21,7 @@
  *  --------------------------------------------------------------------------
  *  Las columnas VISIBLES siguen el orden exacto definido por el área. Varios
  *  hitos del proceso son PARES de columnas consecutivas con el patrón
- *  acordado:  PRIMERO la FECHA, DESPUÉS el CHECK.  El check auto-estampa la
+ *  acordado:  PRIMERO el CHECK, DESPUÉS la FECHA.  El check auto-estampa la
  *  fecha mediante onEdit (ese disparador NO se implementa en esta entrega;
  *  aquí sólo se modela el Schema).
  *
@@ -404,29 +404,15 @@ const SCHEMA = Object.freeze({
 
 
       // ======================================================================
-      //  HITOS DEL PROCESO (pares FECHA + CHECK).
-      //  Patrón acordado: primero la FECHA (DATE), después el CHECK (BOOLEAN).
+      //  HITOS DEL PROCESO (pares CHECK + FECHA).
+      //  Patrón acordado: primero el CHECK (BOOLEAN), después la FECHA (DATE).
       //  El check auto-estampa la fecha vía onEdit (no implementado aquí).
       // ======================================================================
 
       // --- Revisión de documentos ---
       createFieldSchema_({
-        name: "fechaRevisionDocumentos",
-        index: 18,
-        header: "REVISION DOCUMENTOS",
-        label: "Fecha revisión documentos",
-        group: ENUM.GrupoCampo.HITOS,
-        type: FIELD_TYPE.DATE,
-        required: false,
-        editable: false,
-        generated: true,
-        width: 150,
-        description: "Fecha del hito Revisión de documentos (auto-estampada al marcar el check)."
-      }),
-
-      createFieldSchema_({
         name: "checkRevisionDocumentos",
-        index: 19,
+        index: 18,
         header: "REVISION DOCUMENTOS ✔",
         label: "Check revisión documentos",
         group: ENUM.GrupoCampo.HITOS,
@@ -438,24 +424,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Revisión de documentos."
       }),
 
-      // --- CDP ---
       createFieldSchema_({
-        name: "fechaCdp",
-        index: 20,
-        header: "CDP",
-        label: "Fecha CDP",
+        name: "fechaRevisionDocumentos",
+        index: 19,
+        header: "REVISION DOCUMENTOS",
+        label: "Fecha revisión documentos",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
-        width: 130,
-        description: "Fecha del hito CDP (auto-estampada al marcar el check)."
+        width: 150,
+        description: "Fecha del hito Revisión de documentos (auto-estampada al marcar el check)."
       }),
 
+      // --- CDP ---
       createFieldSchema_({
         name: "checkCdp",
-        index: 21,
+        index: 20,
         header: "CDP ✔",
         label: "Check CDP",
         group: ENUM.GrupoCampo.HITOS,
@@ -467,24 +453,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito CDP."
       }),
 
-      // --- Orden contractual ---
       createFieldSchema_({
-        name: "fechaOrdenContractual",
-        index: 22,
-        header: "ORDEN CONTRACTUAL",
-        label: "Fecha orden contractual",
+        name: "fechaCdp",
+        index: 21,
+        header: "CDP",
+        label: "Fecha CDP",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
-        width: 150,
-        description: "Fecha del hito Orden contractual (auto-estampada al marcar el check)."
+        width: 130,
+        description: "Fecha del hito CDP (auto-estampada al marcar el check)."
       }),
 
+      // --- Orden contractual ---
       createFieldSchema_({
         name: "checkOrdenContractual",
-        index: 23,
+        index: 22,
         header: "ORDEN CONTRACTUAL ✔",
         label: "Check orden contractual",
         group: ENUM.GrupoCampo.HITOS,
@@ -496,24 +482,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Orden contractual."
       }),
 
-      // --- Envío a revisión ---
       createFieldSchema_({
-        name: "fechaEnvioRevision",
-        index: 24,
-        header: "ENVÍO A REVISIÓN",
-        label: "Fecha envío a revisión",
+        name: "fechaOrdenContractual",
+        index: 23,
+        header: "ORDEN CONTRACTUAL",
+        label: "Fecha orden contractual",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
         width: 150,
-        description: "Fecha del hito Envío a revisión (auto-estampada al marcar el check)."
+        description: "Fecha del hito Orden contractual (auto-estampada al marcar el check)."
       }),
 
+      // --- Envío a revisión ---
       createFieldSchema_({
         name: "checkEnvioRevision",
-        index: 25,
+        index: 24,
         header: "ENVÍO A REVISIÓN ✔",
         label: "Check envío a revisión",
         group: ENUM.GrupoCampo.HITOS,
@@ -525,24 +511,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Envío a revisión."
       }),
 
-      // --- Aval jurídica ---
       createFieldSchema_({
-        name: "fechaAvalJuridica",
-        index: 26,
-        header: "AVAL JURIDICA",
-        label: "Fecha aval jurídica",
+        name: "fechaEnvioRevision",
+        index: 25,
+        header: "ENVÍO A REVISIÓN",
+        label: "Fecha envío a revisión",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
         width: 150,
-        description: "Fecha del hito Aval jurídica (auto-estampada al marcar el check)."
+        description: "Fecha del hito Envío a revisión (auto-estampada al marcar el check)."
       }),
 
+      // --- Aval jurídica ---
       createFieldSchema_({
         name: "checkAvalJuridica",
-        index: 27,
+        index: 26,
         header: "AVAL JURIDICA ✔",
         label: "Check aval jurídica",
         group: ENUM.GrupoCampo.HITOS,
@@ -554,24 +540,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Aval jurídica."
       }),
 
-      // --- Aval jefe de unidad ---
       createFieldSchema_({
-        name: "fechaAvalJefeUnidad",
-        index: 28,
-        header: "AVAL JEFE DE UNIDAD",
-        label: "Fecha aval jefe de unidad",
+        name: "fechaAvalJuridica",
+        index: 27,
+        header: "AVAL JURIDICA",
+        label: "Fecha aval jurídica",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
         width: 150,
-        description: "Fecha del hito Aval jefe de unidad (auto-estampada al marcar el check)."
+        description: "Fecha del hito Aval jurídica (auto-estampada al marcar el check)."
       }),
 
+      // --- Aval jefe de unidad ---
       createFieldSchema_({
         name: "checkAvalJefeUnidad",
-        index: 29,
+        index: 28,
         header: "AVAL JEFE DE UNIDAD ✔",
         label: "Check aval jefe de unidad",
         group: ENUM.GrupoCampo.HITOS,
@@ -583,24 +569,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Aval jefe de unidad."
       }),
 
-      // --- Firma decanatura ---
       createFieldSchema_({
-        name: "fechaFirmaDecanatura",
-        index: 30,
-        header: "FIRMA DECANATURA",
-        label: "Fecha firma decanatura",
+        name: "fechaAvalJefeUnidad",
+        index: 29,
+        header: "AVAL JEFE DE UNIDAD",
+        label: "Fecha aval jefe de unidad",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
         width: 150,
-        description: "Fecha del hito Firma decanatura (auto-estampada al marcar el check)."
+        description: "Fecha del hito Aval jefe de unidad (auto-estampada al marcar el check)."
       }),
 
+      // --- Firma decanatura ---
       createFieldSchema_({
         name: "checkFirmaDecanatura",
-        index: 31,
+        index: 30,
         header: "FIRMA DECANATURA ✔",
         label: "Check firma decanatura",
         group: ENUM.GrupoCampo.HITOS,
@@ -612,24 +598,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Firma decanatura."
       }),
 
-      // --- Legalización ---
       createFieldSchema_({
-        name: "fechaLegalizacion",
-        index: 32,
-        header: "LEGALIZACION",
-        label: "Fecha legalización",
+        name: "fechaFirmaDecanatura",
+        index: 31,
+        header: "FIRMA DECANATURA",
+        label: "Fecha firma decanatura",
         group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
         width: 150,
-        description: "Fecha del hito Legalización (auto-estampada al marcar el check)."
+        description: "Fecha del hito Firma decanatura (auto-estampada al marcar el check)."
       }),
 
+      // --- Legalización ---
       createFieldSchema_({
         name: "checkLegalizacion",
-        index: 33,
+        index: 32,
         header: "LEGALIZACION ✔",
         label: "Check legalización",
         group: ENUM.GrupoCampo.HITOS,
@@ -641,24 +627,24 @@ const SCHEMA = Object.freeze({
         description: "Casilla de verificación del hito Legalización."
       }),
 
-      // --- Notificación (par fecha+check; además integra el notificador externo) ---
       createFieldSchema_({
-        name: "fechaNotificacion",
-        index: 34,
-        header: "NOTIFICACIÓN",
-        label: "Fecha notificación",
-        group: ENUM.GrupoCampo.NOTIFICACION,
+        name: "fechaLegalizacion",
+        index: 33,
+        header: "LEGALIZACION",
+        label: "Fecha legalización",
+        group: ENUM.GrupoCampo.HITOS,
         type: FIELD_TYPE.DATE,
         required: false,
         editable: false,
         generated: true,
         width: 150,
-        description: "Fecha del hito Notificación (se estampa al confirmar el envío del correo con el notificador)."
+        description: "Fecha del hito Legalización (auto-estampada al marcar el check)."
       }),
 
+      // --- Notificación (par check+fecha; además integra el notificador externo) ---
       createFieldSchema_({
         name: "checkNotificacion",
-        index: 35,
+        index: 34,
         header: "NOTIFICACIÓN ✔",
         label: "Check notificación",
         group: ENUM.GrupoCampo.NOTIFICACION,
@@ -668,6 +654,20 @@ const SCHEMA = Object.freeze({
         defaultValue: false,
         width: 90,
         description: "Casilla del hito Notificación. Al confirmarse, se envía el correo y la solicitud pasa a Finalizada."
+      }),
+
+      createFieldSchema_({
+        name: "fechaNotificacion",
+        index: 35,
+        header: "NOTIFICACIÓN",
+        label: "Fecha notificación",
+        group: ENUM.GrupoCampo.NOTIFICACION,
+        type: FIELD_TYPE.DATE,
+        required: false,
+        editable: false,
+        generated: true,
+        width: 150,
+        description: "Fecha del hito Notificación (se estampa al confirmar el envío del correo con el notificador)."
       }),
 
 
@@ -692,26 +692,12 @@ const SCHEMA = Object.freeze({
 
 
       // ======================================================================
-      //  DEVOLUCIÓN (par fecha+check) y su tipo
+      //  DEVOLUCIÓN (par check+fecha) y su tipo
       // ======================================================================
 
       createFieldSchema_({
-        name: "fechaDevolucion",
-        index: 37,
-        header: "DEVOLUCION",
-        label: "Fecha devolución",
-        group: ENUM.GrupoCampo.HITOS,
-        type: FIELD_TYPE.DATE,
-        required: false,
-        editable: false,
-        generated: true,
-        width: 150,
-        description: "Fecha del hito Devolución (auto-estampada al marcar el check)."
-      }),
-
-      createFieldSchema_({
         name: "checkDevolucion",
-        index: 38,
+        index: 37,
         header: "DEVOLUCION ✔",
         label: "Check devolución",
         group: ENUM.GrupoCampo.HITOS,
@@ -721,6 +707,20 @@ const SCHEMA = Object.freeze({
         defaultValue: false,
         width: 90,
         description: "Casilla de verificación del hito Devolución."
+      }),
+
+      createFieldSchema_({
+        name: "fechaDevolucion",
+        index: 38,
+        header: "DEVOLUCION",
+        label: "Fecha devolución",
+        group: ENUM.GrupoCampo.HITOS,
+        type: FIELD_TYPE.DATE,
+        required: false,
+        editable: false,
+        generated: true,
+        width: 150,
+        description: "Fecha del hito Devolución (auto-estampada al marcar el check)."
       }),
 
       createFieldSchema_({
