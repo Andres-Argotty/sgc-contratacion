@@ -19,7 +19,9 @@
  *  Validaciones operativas al insertar (applyOperationalValidations_):
  *    (a) lista desplegable para ESTADO (valores de ENUM.Estado);
  *    (b) lista desplegable para TIPO ORDEN CONTRACTUAL (sólo si el campo
- *        existe y declara allowedValues);
+ *        existe y declara allowedValues), TIPO DOCUMENTO
+ *        (CONFIG.listas.tiposDocumento) y TIPO DE EMPRESA
+ *        (CONFIG.listas.tiposEmpresa);
  *    (c) el RESPONSABLE NO se valida: es texto libre/manual (sin lista fija);
  *    (d) cada campo BOOLEAN (checks de hito) recibe formato de casilla de
  *        verificación y valor inicial false si el modelo no trae true/false.
@@ -277,6 +279,18 @@ function applyOperationalValidations_(entity, hoja, fila, model) {
       entity, hoja, fila, "tipoOrdenContractual", campoOrden.allowedValues);
 
   }
+
+
+  // --- (b2) TIPO DOCUMENTO: lista desplegable (CONFIG.listas.tiposDocumento) ---
+  // Se aplica por nombre de campo para que la fila nueva ya traiga el
+  // desplegable (consistencia con SheetSetupService).
+  aplicarListaCampo_(
+    entity, hoja, fila, "tipoDocumento", CONFIG.listas.tiposDocumento);
+
+
+  // --- (b3) TIPO DE EMPRESA: lista desplegable (CONFIG.listas.tiposEmpresa) ---
+  aplicarListaCampo_(
+    entity, hoja, fila, "tipoEmpresa", CONFIG.listas.tiposEmpresa);
 
 
   // --- (c) RESPONSABLE: intencionalmente SIN validación (manual/libre) ---

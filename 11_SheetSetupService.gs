@@ -10,8 +10,10 @@
  *  Prepara la hoja CONFIG.sheets.seguimiento para operar:
  *    (1) la crea si no existe;
  *    (2) escribe los encabezados (getSchemaHeaders) si la fila 1 está vacía;
- *    (3) aplica lista desplegable a ESTADO (ENUM.Estado) y TIPO ORDEN
- *        CONTRACTUAL (ENUM.TipoOrdenContractual) en todo el rango de datos;
+ *    (3) aplica lista desplegable a ESTADO (ENUM.Estado), TIPO ORDEN
+ *        CONTRACTUAL (ENUM.TipoOrdenContractual), TIPO DOCUMENTO
+ *        (CONFIG.listas.tiposDocumento) y TIPO DE EMPRESA
+ *        (CONFIG.listas.tiposEmpresa) en todo el rango de datos;
  *    (4) aplica requireCheckbox a TODOS los campos BOOLEAN (checks de hito),
  *        detectados dinámicamente por type === BOOLEAN;
  *    (5) oculta la columna del campo "id";
@@ -131,6 +133,16 @@ function setupSolicitudSheet_() {
       hoja, entidad, "tipoOrdenContractual", campoOrden.allowedValues);
 
   }
+
+
+  // --- (3b) TIPO DOCUMENTO: lista desplegable con CONFIG.listas.tiposDocumento ---
+  aplicarListaColumna_(
+    hoja, entidad, "tipoDocumento", CONFIG.listas.tiposDocumento);
+
+
+  // --- (3c) TIPO DE EMPRESA: lista desplegable con CONFIG.listas.tiposEmpresa ---
+  aplicarListaColumna_(
+    hoja, entidad, "tipoEmpresa", CONFIG.listas.tiposEmpresa);
 
 
   // --- (4) Casillas de verificación en todos los campos BOOLEAN ---

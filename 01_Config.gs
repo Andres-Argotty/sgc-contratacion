@@ -185,6 +185,90 @@ const CONFIG = Object.freeze({
 
 
   // ==========================================================================
+  //  Listas de valores para desplegables de la hoja de seguimiento
+  // ==========================================================================
+  //  Centralizan los valores permitidos de columnas que se diligencian
+  //  manualmente con una lista desplegable (validación de datos en Sheets).
+  //  Objetivo: agregar o editar un valor es editar esta lista, no el código de
+  //  los servicios que la consumen (SheetSetupService, Database).
+  // ==========================================================================
+  listas: Object.freeze({
+
+    // ------------------------------------------------------------------------
+    //  TIPO DOCUMENTO (campo tipoDocumento). 12 valores EXACTOS confirmados
+    //  por el área. Incluye las variantes _UGI (que activan la clasificación
+    //  de dependencia "UGI", ver CONFIG.clasificacionDependencia) y distingue
+    //  OCA (distinto de OCO).
+    // ------------------------------------------------------------------------
+    tiposDocumento: Object.freeze([
+      "ODC", "ODC_UGI", "OSE", "OSE_UGI", "ATI", "ATI_UGI",
+      "SAR", "OSU", "ODO", "OCA", "OCO", "OPS"
+    ]),
+
+    // ------------------------------------------------------------------------
+    //  TIPO DE EMPRESA (campo tipoEmpresa). Reemplaza la antigua lista
+    //  Natural/Jurídica (ENUM.TipoPersona) por los códigos "2020"/"2070", que
+    //  el área asigna manualmente desde la hoja. Coincide con el allowedValues
+    //  del campo tipoEmpresa en 03_Schema.gs.
+    // ------------------------------------------------------------------------
+    tiposEmpresa: Object.freeze(["2020", "2070"])
+
+  }),
+
+
+  // ==========================================================================
+  //  Reglas de clasificación de la DEPENDENCIA a partir del AREA
+  // ==========================================================================
+  //  El disparador onEdit (ver 19_EdicionService.gs) recalcula la columna
+  //  DEPENDENCIA cuando cambian AREAS o TIPO DOCUMENTO. La lógica queda
+  //  PARAMETRIZADA aquí para que agregar o editar un caso sea editar CONFIG,
+  //  no el código.
+  //
+  //  Mecánica (ver clasificarDependencia_):
+  //    1. El valor de AREAS viene con formato "<código numérico> <TEXTO>", p.ej.
+  //       "301130101 PROGRAMAS CURRICULARES". Se LIMPIA el código (limpiarArea_
+  //       quita los dígitos iniciales y espacios, deja el TEXTO en mayúsculas).
+  //    2. El TEXTO limpio se busca en el mapa `porArea`:
+  //         · si está, se usa la dependencia asociada;
+  //         · si NO está, se devuelve `porDefecto` ("GENERICO").
+  //    3. Caso especial: el área nombrada en `areaUgi` depende del TIPO
+  //       DOCUMENTO: si éste contiene el token `tokenUgi` ("UGI",
+  //       case-insensitive, p.ej. ODC_UGI) → `dependenciaUgi` ("UGI"); si no →
+  //       el valor del mapa `porArea` para esa área ("EXTENSION").
+  //
+  //  Para agregar un caso nuevo: añadir una entrada "TEXTO DEL AREA EN
+  //  MAYÚSCULAS": "DEPENDENCIA" al mapa `porArea`. El TEXTO debe coincidir con
+  //  el resultado de limpiarArea_ (sin código, sin acentos sólo si el dato los
+  //  trae; use el texto tal cual aparece en la hoja, en mayúsculas).
+  // ==========================================================================
+  clasificacionDependencia: Object.freeze({
+
+    // Dependencia por defecto cuando el área no está en el mapa `porArea`.
+    porDefecto: "GENERICO",
+
+    // Mapa TEXTO DE ÁREA (limpio, en mayúsculas) → DEPENDENCIA.
+    porArea: Object.freeze({
+      "PROGRAMAS CURRICULARES": "POSGRADO",
+      "JEFATURA DE CLINICAS Y LABORATORIOS": "POSGRADO",
+      "CENTRO DE INVESTIGACION Y EXTENSION": "EXTENSION"
+    }),
+
+    // Nombre (limpio, en mayúsculas) del área cuya dependencia depende del
+    // TIPO DOCUMENTO (caso UGI vs EXTENSION).
+    areaUgi: "CENTRO DE INVESTIGACION Y EXTENSION",
+
+    // Token que, de aparecer en TIPO DOCUMENTO, activa la dependencia UGI.
+    // Comparación case-insensitive (p.ej. "ODC_UGI", "OSE_UGI", "ATI_UGI").
+    tokenUgi: "UGI",
+
+    // Dependencia asignada cuando el área es `areaUgi` y TIPO DOCUMENTO trae
+    // el token `tokenUgi`.
+    dependenciaUgi: "UGI"
+
+  }),
+
+
+  // ==========================================================================
   //  Horario de atención del Área de Contratación
   // ==========================================================================
   //  Parametriza la franja de atención usada para:

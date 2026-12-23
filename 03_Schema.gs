@@ -397,9 +397,12 @@ const SCHEMA = Object.freeze({
         type: FIELD_TYPE.STRING,
         required: false,
         editable: true,
-        allowedValues: enumValores(ENUM.TipoPersona),
+        // Cambio de Natural/Jurídica (ENUM.TipoPersona) a los códigos
+        // "2020"/"2070". La fuente es CONFIG.listas.tiposEmpresa (01_Config.gs
+        // se evalúa antes que este Schema, por lo que la referencia es segura).
+        allowedValues: CONFIG.listas.tiposEmpresa,
         width: 140,
-        description: "Tipo de persona/empresa del contratista (Natural / Jurídica)."
+        description: "Tipo de empresa/tercero (2020/2070). Se asigna manualmente desde la lista desplegable."
       }),
 
 
