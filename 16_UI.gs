@@ -17,6 +17,7 @@
  *  Puentes públicos (para asociar a menús / llamadas directas):
  *    · showNotificarSidebar()
  *    · configurarHojaSeguimiento()
+ *    · activarRefrescoDiario()
  * ============================================================================
  */
 
@@ -85,6 +86,22 @@ function configurarHojaSeguimiento() {
 }
 
 
+/**
+ * Puente público: instala (o reemplaza) el disparador de tiempo que refresca
+ * los días de radicación una vez al día. Invocable desde el menú.
+ */
+function activarRefrescoDiario() {
+
+  var r = instalarTriggerDiario();
+
+  SpreadsheetApp.getActiveSpreadsheet().toast(
+    "Refresco diario activado a las " + r.hora + ":00 (se reemplazaron " +
+    r.eliminados + " disparadores previos).",
+    CONFIG.app.shortName, 5);
+
+}
+
+
 // ============================================================================
 //  FUNCIONES INTERNAS (sufijo _)
 // ============================================================================
@@ -103,6 +120,7 @@ function construirMenu_() {
     .addItem("Notificar proceso…", "showNotificarSidebar")
     .addSeparator()
     .addItem("Configurar hoja de seguimiento", "configurarHojaSeguimiento")
+    .addItem("Activar refresco diario de días", "activarRefrescoDiario")
     .addToUi();
 
 }
