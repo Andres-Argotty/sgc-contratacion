@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+   14_NotificarSidebar.html
+  ----------------------------------------------------------------------------
+   SGC — Sistema de Gestión de Solicitudes de Contratación
+   Área de Contratación · Facultad de Odontología · UNAL
+  ----------------------------------------------------------------------------
+   Sidebar de NOTIFICACIÓN. Permite elegir una solicitud (por número de
+   proceso), ver su detalle y notificarla (trae el notificador del archivo
+   externo, lo escribe en la hoja, estampa la fecha/el check de NOTIFICACIÓN,
+   pasa la solicitud a Finalizada y envía el correo).
+
+   Se comunica con el servidor vía google.script.run:
+     · getSolicitudesParaNotificar() → pobla el <select>
+     · notificar(radicado)           → ejecuta la acción
+  ============================================================================
+-->
+<html>
+
+  <head>
+
+    <base target="_top">
+
+    <style>
+
+      /* ----- Paleta institucional ----- */
+      :root {
+        --azul: #122C4D;
+        --azul-claro: #2678BF;
+        --gris: #4D4D4D;
+        --borde: #e3e3e3;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        color: var(--gris);
+        margin: 0;
+        padding: 12px;
+        font-size: 13px;
+      }
+
+      h1 {
+        font-size: 15px;
+        color: var(--azul);
+        margin: 0 0 4px;
+      }
+
+      .subtitulo {
+        font-size: 11px;
+        color: #888;
+        margin: 0 0 14px;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        margin: 10px 0 4px;
+        color: var(--azul);
+      }
+
+      select {
+        width: 100%;
+        padding: 7px;
+        border: 1px solid var(--borde);
+        border-radius: 4px;
+        font-size: 13px;
+      }
+
+      .card {
+        border: 1px solid var(--borde);
+        border-radius: 6px;
+        padding: 12px;
+        margin-top: 12px;
+        background: #fafafa;
+      }
+
+      .card .fila {
+        margin-bottom: 6px;
+      }
+
+      .card .etiqueta {
+        font-weight: bold;
+        color: var(--azul);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        color: #fff;
+        background: var(--azul-claro);
+      }
+
+      .badge.finalizada {
+        background: #6c757d;
+      }
+
+      button {
+        width: 100%;
+        margin-top: 14px;
+        padding: 10px;
+        border: none;
+        border-radius: 4px;
+        background: var(--azul-claro);
+        color: #fff;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        background: #b7c7d6;
+        cursor: not-allowed;
+      }
+
+      .mensaje {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        display: none;
+      }
+
+      .mensaje.ok {
+        background: #e5f3e8;
+        color: #1d6b32;
+        display: block;
+      }
+
+      .mensaje.error {
+        background: #fde8e8;
+        color: #9b1c1c;
+        display: block;
+      }
+
+      .vacio {
+        color: #888;
+        font-style: italic;
+        margin-top: 10px;
+      }
+
+    </style>
+
+  </head>
+
+  <body>
+
+    <h1>Notificar proceso</h1>
+
+    <p class="subtitulo">Área de Contratación · Facultad de Odontología</p>
+
+    <label for="selSolicitud">Número de proceso</label>
+
+    <select id="selSolicitud" onchange="mostrarDetalle()">
+      <option value="">Cargando…</option>
+    </select>
+
+    <div id="detalle" class="card" style="display:none;"></div>
+
+    <div id="sinDatos" class="vacio" style="display:none;">
+      No hay solicitudes registradas.
+    </div>
+
+    <button id="btnNotificar" onclick="confirmarNotificar()" disabled>
+      Notificar
+    </button>
+
+    <div id="mensaje" class="mensaje"></div>
+
+
+    <script>
+
+      // Cache local de solicitudes (objeto por radicado).
+      var CACHE = {};
+
+
+      /**
+       * Escapa texto para insertarlo como HTML en el cliente.
+       */
+      function escapeHtmlClient_(valor) {
+
+        if (valor === null || valor === undefined) {
+          return "";
+        }
+
+        return String(valor)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      }
+
+
+      /**
+       * Carga la lista de solicitudes desde el servidor.
+       */
+      function cargarSolicitudes() {
+
+        setMensaje("", "");
+
+        google.script.run
+          .withSuccessHandler(poblarSelect)
+          .withFailureHandler(function (err) {
+            setMensaje("No se pudo cargar la lista: " + err.message, "error");
+          })
+          .getSolicitudesParaNotificar();
+
+      }
+
+
+      /**
+       * Rellena el <select> con las solicitudes recibidas.
+       */
+      function poblarSelect(lista) {
+
+        CACHE = {};
+
+        var sel = document.getElementById("selSolicitud");
+
+        sel.innerHTML = "";
+
+        if (!lista || lista.length === 0) {
+
+          document.getElementById("sinDatos").style.display = "block";
+
+          sel.innerHTML = "<option value=''>(sin solicitudes)</option>";
+
+          document.getElementById("btnNotificar").disabled = true;
+
+          return;
+
+        }
+
+        document.getElementById("sinDatos").style.display = "none";
+
+        var opcionVacia = document.createElement("option");
+
+        opcionVacia.value = "";
+
+        opcionVacia.text = "— Seleccione un proceso —";
+
+        sel.appendChild(opcionVacia);
+
+        lista.forEach(function (s) {
+
+          CACHE[s.radicado] = s;
+
+          var op = document.createElement("option");
+
+          op.value = s.radicado;
+
+          op.text = s.radicado + " · " + (s.contratista || "(sin contratista)");
+
+          sel.appendChild(op);
+
+        });
+
+      }
+
+
+      /**
+       * Muestra el detalle de la solicitud seleccionada.
+       */
+      function mostrarDetalle() {
+
+        setMensaje("", "");
+
+        var rad = document.getElementById("selSolicitud").value;
+
+        var detalle = document.getElementById("detalle");
+
+        var btn = document.getElementById("btnNotificar");
+
+        if (!rad || !CACHE[rad]) {
+
+          detalle.style.display = "none";
+
+          btn.disabled = true;
+
+          return;
+
+        }
+
+        var s = CACHE[rad];
+
+        var finalizada = (s.estado === "Finalizada");
+
+        var claseBadge = finalizada ? "badge finalizada" : "badge";
+
+        detalle.innerHTML =
+          "<div class='fila'><span class='etiqueta'>Proceso:</span> " +
+            escapeHtmlClient_(s.radicado) + "</div>" +
+          "<div class='fila'><span class='etiqueta'>Contratista:</span> " +
+            escapeHtmlClient_(s.contratista) + "</div>" +
+          "<div class='fila'><span class='etiqueta'>Solicitante:</span> " +
+            escapeHtmlClient_(s.solicitante) + "</div>" +
+          "<div class='fila'><span class='etiqueta'>Notificador:</span> " +
+            escapeHtmlClient_(s.notificador || "(pendiente)") + "</div>" +
+          "<div class='fila'><span class='etiqueta'>Estado:</span> " +
+            "<span class='" + claseBadge + "'>" +
+            escapeHtmlClient_(s.estado) + "</span></div>";
+
+        detalle.style.display = "block";
+
+        btn.disabled = finalizada;
+
+      }
+
+
+      /**
+       * Pide confirmación y ejecuta la notificación.
+       */
+      function confirmarNotificar() {
+
+        var rad = document.getElementById("selSolicitud").value;
+
+        if (!rad) {
+
+          setMensaje("Seleccione un proceso primero.", "error");
+
+          return;
+
+        }
+
+        if (!confirm("¿Notificar el proceso " + rad + "?\n\n" +
+            "Se traerá el número de notificador, la solicitud pasará a " +
+            "Finalizada y se enviará el correo.")) {
+
+          return;
+
+        }
+
+        var btn = document.getElementById("btnNotificar");
+
+        btn.disabled = true;
+
+        btn.textContent = "Notificando…";
+
+        setMensaje("Procesando, por favor espere…", "ok");
+
+        google.script.run
+          .withSuccessHandler(onNotificado)
+          .withFailureHandler(onFallo)
+          .notificar(rad);
+
+      }
+
+
+      /**
+       * Manejador de éxito de la acción de notificar.
+       */
+      function onNotificado(resultado) {
+
+        var btn = document.getElementById("btnNotificar");
+
+        btn.textContent = "Notificar";
+
+        if (resultado && resultado.success) {
+
+          setMensaje(resultado.message, "ok");
+
+        } else {
+
+          setMensaje(
+            (resultado && resultado.message) || "No se pudo notificar.",
+            "error");
+
+        }
+
+        // Recargar la lista para reflejar el nuevo estado.
+        cargarSolicitudes();
+
+        document.getElementById("detalle").style.display = "none";
+
+      }
+
+
+      /**
+       * Manejador de fallo de la llamada al servidor.
+       */
+      function onFallo(err) {
+
+        var btn = document.getElementById("btnNotificar");
+
+        btn.textContent = "Notificar";
+
+        btn.disabled = false;
+
+        setMensaje("Error: " + err.message, "error");
+
+      }
+
+
+      /**
+       * Muestra un mensaje de estado (ok / error) o lo oculta si texto vacío.
+       */
+      function setMensaje(texto, tipo) {
+
+        var div = document.getElementById("mensaje");
+
+        div.textContent = texto || "";
+
+        div.className = "mensaje" + (texto ? (" " + tipo) : "");
+
+      }
+
+
+      // Carga inicial.
+      cargarSolicitudes();
+
+    </script>
+
+  </body>
+
+</html>
