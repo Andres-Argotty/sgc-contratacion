@@ -59,13 +59,16 @@
  *    · nombre contratista/beneficiario → contratista
  *    · idx 4  → solicitante  (sólo ODC; "" para ATI/SAR)
  *    · idx 5 (ODC) / 23 (ATI) / 27 (SAR) → supervisor
- *    · idx 6  → tipoEmpresa  (sólo ODC; "" para ATI/SAR)
+ *    · idx 6  → SÓLO decide natural vs jurídica para leer el bloque del
+ *               contratista (NATURAL 7–14 / JURÍDICA 15–22). NO se persiste:
+ *               la columna TIPO DE EMPRESA es un código manual 2020/2070.
  *    · responsable de radicación del bloque → responsable
  *
  *  Datos del formulario que NO tienen campo en el Schema actual (se capturan
  *  en memoria para trazabilidad futura, pero Model.merge los descarta porque
  *  no son columnas de la hoja). Se documentan aquí para revisión con el área:
  *    · tipo de solicitud (idx 3)          → sin columna (ATI/SAR/ODC)
+ *    · persona natural/jurídica (idx 6)   → sin columna (sólo ramifica lectura)
  *    · identificación del contratista     → sin columna
  *    · soportes / adjuntos (PDF, ofertas) → sin columna
  *  NO se fija tipoOrdenContractual (lo asigna el área luego). NO se genera
@@ -234,8 +237,6 @@ function mapearSolicitud_(values) {
 
   var responsable = "";
 
-  var tipoEmpresa = "";
-
   var supervisor = "";
 
   var solicitante = "";
@@ -249,10 +250,13 @@ function mapearSolicitud_(values) {
 
     supervisor = limpiar_(values[FORM_INDEX.ODC_SUPERVISOR]);
 
-    // Dentro de ODC, el índice 6 decide natural vs jurídica.
+    // Dentro de ODC, el índice 6 (natural/jurídica) SÓLO decide de qué bloque
+    // de preguntas se leen los datos del contratista (NATURAL: idx 7–14,
+    // JURÍDICA: idx 15–22). Ese dato Natural/Jurídica NO se persiste en la
+    // hoja: la columna TIPO DE EMPRESA ahora es un código manual 2020/2070
+    // (ver CONFIG.listas.tiposEmpresa y 03_Schema.gs), que el área asigna
+    // después de radicar. Por eso el modelo NO setea tipoEmpresa.
     var tipoPersona = clasificarTipoPersona_(values[FORM_INDEX.ODC_TIPO_PERSONA]);
-
-    tipoEmpresa = tipoPersona;   // "" si no se pudo clasificar.
 
     if (tipoPersona === ENUM.TipoPersona.JURIDICA) {
 
@@ -280,7 +284,6 @@ function mapearSolicitud_(values) {
     supervisor = limpiar_(values[FORM_INDEX.ATI_SUPERVISOR]);
 
     // ATI no captura un "solicitante" como tal; queda vacío (ver nota de cabecera).
-    // tipoEmpresa queda vacío: ATI no distingue persona natural/jurídica.
 
   } else if (tipoSolicitud === ENUM.TipoSolicitud.SAR) {
 
@@ -321,10 +324,13 @@ function mapearSolicitud_(values) {
     // Supervisor / interventor (idx 5 ODC, 23 ATI, 27 SAR).
     supervisor: supervisor,
 
-    responsable: responsable,
+    responsable: responsable
 
-    // Sólo ODC define tipo de persona; para ATI/SAR queda "".
-    tipoEmpresa: tipoEmpresa
+    // NOTA: tipoEmpresa NO se mapea desde el formulario. La columna TIPO DE
+    // EMPRESA (ahora código 2020/2070) se asigna manualmente desde la hoja; el
+    // dato Natural/Jurídica del formulario se usa SÓLO para la ramificación de
+    // lectura de bloques (arriba) y se descarta. Al omitir la clave aquí, el
+    // campo queda vacío (su defaultValue) al radicar.
 
   };
 
@@ -497,7 +503,7 @@ function testFormMapperOrdenNatural() {
 
   Logger.log("contratista : " + m.contratista + " (esperado Juan Pérez)");
 
-  Logger.log("tipoEmpresa : " + m.tipoEmpresa + " (esperado Natural)");
+  Logger.log("tipoEmpresa : '" + m.tipoEmpresa + "' (esperado vacío/null: ya no se mapea)");
 
   Logger.log("responsable : " + m.responsable + " (esperado Analista 1)");
 
@@ -533,7 +539,7 @@ function testFormMapperOrdenJuridica() {
 
   Logger.log("contratista : " + m.contratista + " (esperado Proveedora S.A.S.)");
 
-  Logger.log("tipoEmpresa : " + m.tipoEmpresa + " (esperado Jurídica)");
+  Logger.log("tipoEmpresa : '" + m.tipoEmpresa + "' (esperado vacío/null: ya no se mapea)");
 
   Logger.log("responsable : " + m.responsable + " (esperado Analista 2)");
 
