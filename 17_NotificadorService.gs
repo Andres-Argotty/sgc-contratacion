@@ -11,10 +11,14 @@
  *  por FÓRMULA un libro de Google Sheets EXTERNO (distinto a este), que ya
  *  está formulado por el área. La mecánica acordada es:
  *
- *    1. El sistema escribe tres datos en las columnas B, C y D de la primera
- *       fila disponible de la hoja externa.
+ *    1. El sistema escribe en la primera fila disponible de la hoja externa:
+ *         · columna B = FECHA       (fecha del día en que se notifica)
+ *         · columna D = CONTRATISTA (nombre del contratista / beneficiario)
+ *         · columna E = SOLICITANTE (nombre del solicitante)
+ *       La columna C = CONCEPTO queda VACÍA por ahora (pendiente de definir).
  *    2. La fórmula del archivo externo produce automáticamente un número de
- *       notificador único en la columna A de ESA MISMA fila.
+ *       notificador único en la columna A de ESA MISMA fila; se dispara al
+ *       escribir algo en la columna B.
  *    3. El sistema fuerza el recálculo (SpreadsheetApp.flush()), lee el valor
  *       de la columna A (con reintentos si aún no ha recalculado) y lo trae de
  *       vuelta a la hoja de seguimiento.
@@ -24,12 +28,10 @@
  *
  *  --------------------------------------------------------------------------
  *  PENDIENTES por definir con el usuario (documentados en el código):
- *    (1) CONFIG.notificador.spreadsheetId está VACÍO. El usuario aún no tiene
- *        el ID del libro externo. Debe completarse antes de usar este servicio.
- *    (2) El significado EXACTO de los valores B, C y D todavía no está 100%
- *        definido. Por eso generarNotificador recibe tres parámetros genéricos
- *        (valorB, valorC, valorD). Cuando se defina, el Controller pasará los
- *        datos correctos (p.ej. número de proceso, contratista, identificación).
+ *    (1) CONFIG.notificador.sheetName es un valor por defecto ("Hoja 1"); debe
+ *        ajustarse al nombre REAL de la pestaña del libro externo.
+ *    (2) La columna C = CONCEPTO todavía no está definida; por ahora NO se
+ *        escribe (queda vacía). Cuando se defina, se añadirá aquí.
  *  --------------------------------------------------------------------------
  * ============================================================================
  */
@@ -44,18 +46,35 @@ const NotificadorService = Object.freeze({
 
 
   /**
-   * Genera un número de notificador escribiendo B/C/D en el libro externo y
-   * leyendo de vuelta la columna A.
+   * Genera un número de notificador escribiendo FECHA (col B), CONTRATISTA
+   * (col D) y SOLICITANTE (col E) en el libro externo y leyendo de vuelta la
+   * columna A. La columna C (CONCEPTO) se deja vacía (pendiente de definir).
    *
-   * @param {string} valorB Dato a escribir en la columna B (por definir).
-   * @param {string} valorC Dato a escribir en la columna C (por definir).
-   * @param {string} valorD Dato a escribir en la columna D (por definir).
+   * @param {{fecha: (Date|string), contratista: string, solicitante: string}}
+   *     datos Datos a escribir en el libro externo:
+   *       · fecha       → columna B (fecha de la notificación)
+   *       · contratista → columna D
+   *       · solicitante → columna E
    * @return {{notificador: string, fila: number}} Número de notificador leído
    *     de la columna A y la fila utilizada en la hoja externa.
    * @throws {Error} Si el ID del libro externo no está configurado, si no se
    *     obtiene el bloqueo, o si la fórmula no produce valor tras los reintentos.
    */
-  generarNotificador: function (valorB, valorC, valorD) {
+  generarNotificador: function (datos) {
+
+    datos = datos || {};
+
+    var fecha = (datos.fecha === undefined || datos.fecha === null)
+      ? new Date()
+      : datos.fecha;
+
+    var contratista = (datos.contratista === undefined || datos.contratista === null)
+      ? ""
+      : datos.contratista;
+
+    var solicitante = (datos.solicitante === undefined || datos.solicitante === null)
+      ? ""
+      : datos.solicitante;
 
     // --- Validación de configuración ---
     var idExterno = CONFIG.notificador.spreadsheetId;
@@ -104,9 +123,15 @@ const NotificadorService = Object.freeze({
       var fila = primeraFilaDisponible_(hoja);
 
 
-      // --- Escribir B, C y D en esa fila ---
-      // Columnas: B = 2, C = 3, D = 4. Se escriben en un solo rango.
-      hoja.getRange(fila, 2, 1, 3).setValues([[valorB, valorC, valorD]]);
+      // --- Escribir B (FECHA) y D/E (CONTRATISTA/SOLICITANTE) en esa fila ---
+      // La columna C (CONCEPTO) se deja intencionalmente SIN escribir.
+      //   B = 2 (FECHA)
+      //   D = 4 (CONTRATISTA)
+      //   E = 5 (SOLICITANTE)
+      // La fórmula de la columna A se dispara al escribir en la columna B.
+      hoja.getRange(fila, 2).setValue(fecha);               // B
+
+      hoja.getRange(fila, 4, 1, 2).setValues([[contratista, solicitante]]);  // D, E
 
 
       // --- Forzar recálculo de la fórmula del libro externo ---
@@ -259,10 +284,11 @@ function testNotificador() {
 
   try {
 
-    var resultado = NotificadorService.generarNotificador(
-      "VALOR_B_DE_PRUEBA",
-      "VALOR_C_DE_PRUEBA",
-      "VALOR_D_DE_PRUEBA");
+    var resultado = NotificadorService.generarNotificador({
+      fecha: new Date(),
+      contratista: "CONTRATISTA DE PRUEBA",
+      solicitante: "SOLICITANTE DE PRUEBA"
+    });
 
     Logger.log("Notificador generado: " + resultado.notificador +
       " (fila " + resultado.fila + ")");

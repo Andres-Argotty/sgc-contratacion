@@ -7,12 +7,13 @@
  * ----------------------------------------------------------------------------
  *  Servicio de generación del NÚMERO DE PROCESO (radicado).
  *
- *  Produce un consecutivo único y persistente con el formato:
+ *  Produce un consecutivo único y persistente con el formato PARAMETRIZADO en
+ *  CONFIG.radicado.template:
  *
- *        <prefix>-<year>-<consecutivo con ceros a la izquierda>
+ *        {institucion}-{anio}-{area}-{consecutivo con ceros a la izquierda}
  *
- *  p.ej. con CONFIG.radicado.prefix = "FO", CONFIG.radicado.digits = 4 y el
- *  año 2027:  "FO-2027-0001", "FO-2027-0002", ...
+ *  p.ej. con institucion = "UNAL-BOG", area = "FO", digits = 4 y el año 2027:
+ *        "UNAL-BOG-2027-FO-0001", "UNAL-BOG-2027-FO-0002", ...
  *
  *  El consecutivo vive en PropertiesService (clave CONFIG.properties.
  *  radicadoCounter) y toda la operación se protege con LockService para evitar
@@ -113,23 +114,31 @@ function generarRadicado_() {
 
 
 /**
- * Da formato al consecutivo: prefix-year-consecutivo (ceros a la izquierda).
+ * Da formato al consecutivo según la plantilla CONFIG.radicado.template.
+ * Reemplaza los marcadores {institucion}, {anio}, {area} y {consecutivo}.
  *
  * @param {number} consecutivo Número consecutivo.
- * @return {string} Radicado formateado.
+ * @return {string} Radicado formateado (p.ej. "UNAL-BOG-2027-FO-0001").
  * @private
  */
 function formatearRadicado_(consecutivo) {
 
-  var prefijo = CONFIG.radicado.prefix;
+  var r = CONFIG.radicado;
 
-  var digitos = CONFIG.radicado.digits;
+  var digitos = r.digits;
 
   var anio = new Date().getFullYear();
 
   var numero = rellenarCeros_(consecutivo, digitos);
 
-  return prefijo + "-" + anio + "-" + numero;
+  // Respaldo si algún día la plantilla no viniera definida.
+  var plantilla = r.template || "{institucion}-{anio}-{area}-{consecutivo}";
+
+  return plantilla
+    .replace("{institucion}", r.institucion)
+    .replace("{anio}", String(anio))
+    .replace("{area}", r.area)
+    .replace("{consecutivo}", numero);
 
 }
 

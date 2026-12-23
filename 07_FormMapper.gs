@@ -57,6 +57,8 @@
  *    · idx 1  → correo        (EMAIL)
  *    · idx 2  → areas + dependencia (ambos reciben el "Nombre área")
  *    · nombre contratista/beneficiario → contratista
+ *    · idx 4  → solicitante  (sólo ODC; "" para ATI/SAR)
+ *    · idx 5 (ODC) / 23 (ATI) / 27 (SAR) → supervisor
  *    · idx 6  → tipoEmpresa  (sólo ODC; "" para ATI/SAR)
  *    · responsable de radicación del bloque → responsable
  *
@@ -64,7 +66,6 @@
  *  en memoria para trazabilidad futura, pero Model.merge los descarta porque
  *  no son columnas de la hoja). Se documentan aquí para revisión con el área:
  *    · tipo de solicitud (idx 3)          → sin columna (ATI/SAR/ODC)
- *    · supervisor / interventor           → sin columna
  *    · identificación del contratista     → sin columna
  *    · soportes / adjuntos (PDF, ofertas) → sin columna
  *  NO se fija tipoOrdenContractual (lo asigna el área luego). NO se genera
@@ -235,8 +236,18 @@ function mapearSolicitud_(values) {
 
   var tipoEmpresa = "";
 
+  var supervisor = "";
+
+  var solicitante = "";
+
 
   if (tipoSolicitud === ENUM.TipoSolicitud.ORDEN_CONTRACTUAL) {
+
+    // El solicitante (jefe de dependencia o director de proyecto) y el
+    // supervisor/interventor son comunes al bloque ODC (idx 4 y 5).
+    solicitante = limpiar_(values[FORM_INDEX.ODC_SOLICITANTE]);
+
+    supervisor = limpiar_(values[FORM_INDEX.ODC_SUPERVISOR]);
 
     // Dentro de ODC, el índice 6 decide natural vs jurídica.
     var tipoPersona = clasificarTipoPersona_(values[FORM_INDEX.ODC_TIPO_PERSONA]);
@@ -265,6 +276,10 @@ function mapearSolicitud_(values) {
 
     responsable = limpiar_(values[FORM_INDEX.ATI_RESPONSABLE]);
 
+    // El supervisor de ATI viene del idx 23.
+    supervisor = limpiar_(values[FORM_INDEX.ATI_SUPERVISOR]);
+
+    // ATI no captura un "solicitante" como tal; queda vacío (ver nota de cabecera).
     // tipoEmpresa queda vacío: ATI no distingue persona natural/jurídica.
 
   } else if (tipoSolicitud === ENUM.TipoSolicitud.SAR) {
@@ -273,6 +288,11 @@ function mapearSolicitud_(values) {
     contratista = limpiar_(values[FORM_INDEX.SAR_BENEFICIARIO]);
 
     responsable = limpiar_(values[FORM_INDEX.SAR_RESPONSABLE]);
+
+    // El supervisor de SAR viene del idx 27.
+    supervisor = limpiar_(values[FORM_INDEX.SAR_SUPERVISOR]);
+
+    // SAR tampoco captura un "solicitante" como tal; queda vacío.
 
   }
 
@@ -293,6 +313,13 @@ function mapearSolicitud_(values) {
     dependencia: area,
 
     contratista: contratista,
+
+    // Solicitante (jefe de dependencia / director de proyecto). Sólo ODC lo
+    // captura (idx 4); para ATI/SAR queda "".
+    solicitante: solicitante,
+
+    // Supervisor / interventor (idx 5 ODC, 23 ATI, 27 SAR).
+    supervisor: supervisor,
 
     responsable: responsable,
 

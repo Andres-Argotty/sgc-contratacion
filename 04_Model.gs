@@ -341,9 +341,9 @@ function testRowToSolicitudModel() {
 
   Logger.log("contratista   (col 2): " + modelo.contratista);
 
-  Logger.log("estado        (col 41): " + modelo.estado);
+  Logger.log("estado        (col 43): " + modelo.estado);
 
-  Logger.log("notificador   (col 42): " + modelo.notificador);
+  Logger.log("notificador   (col 44): " + modelo.notificador);
 
   Logger.log("=== fin testRowToSolicitudModel ===");
 

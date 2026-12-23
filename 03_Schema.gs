@@ -203,8 +203,34 @@ const SCHEMA = Object.freeze({
       }),
 
       createFieldSchema_({
-        name: "fechaRadicado",
+        name: "solicitante",
         index: 3,
+        header: "SOLICITANTE",
+        label: "Solicitante",
+        group: ENUM.GrupoCampo.SOLICITANTE,
+        type: FIELD_TYPE.STRING,
+        required: false,
+        editable: true,
+        width: 260,
+        description: "Nombre del solicitante (jefe de dependencia o director de proyecto). Se mapea del formulario (idx 4 en ODC). Se usa como columna E del archivo externo de notificadores."
+      }),
+
+      createFieldSchema_({
+        name: "supervisor",
+        index: 4,
+        header: "SUPERVISOR / INTERVENTOR",
+        label: "Supervisor / interventor",
+        group: ENUM.GrupoCampo.SOLICITANTE,
+        type: FIELD_TYPE.STRING,
+        required: false,
+        editable: true,
+        width: 260,
+        description: "Nombre del supervisor o interventor. Se mapea del formulario (idx 5 ODC, 23 ATI, 27 SAR)."
+      }),
+
+      createFieldSchema_({
+        name: "fechaRadicado",
+        index: 5,
         header: "FECHA RADICADO",
         label: "Fecha de radicado",
         group: ENUM.GrupoCampo.IDENTIDAD,
@@ -218,7 +244,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "responsable",
-        index: 4,
+        index: 6,
         header: "RESPONSABLE",
         label: "Responsable",
         group: ENUM.GrupoCampo.GESTION,
@@ -231,7 +257,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "diasRadicacion",
-        index: 5,
+        index: 7,
         header: "DÍAS DE RADICACIÓN",
         label: "Días de radicación",
         group: ENUM.GrupoCampo.TIEMPOS,
@@ -246,7 +272,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "tipoDocumento",
-        index: 6,
+        index: 8,
         header: "TIPO DOCUMENTO",
         label: "Tipo documento",
         group: ENUM.GrupoCampo.CONTRATACION,
@@ -259,7 +285,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "carpetaProceso",
-        index: 7,
+        index: 9,
         header: "CARPETA DEL PROCESO",
         label: "Carpeta del proceso",
         group: ENUM.GrupoCampo.GESTION,
@@ -272,7 +298,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "comentarios",
-        index: 8,
+        index: 10,
         header: "COMENTARIOS",
         label: "Comentarios",
         group: ENUM.GrupoCampo.GESTION,
@@ -285,7 +311,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "dependencia",
-        index: 9,
+        index: 11,
         header: "DEPENDENCIA",
         label: "Dependencia",
         group: ENUM.GrupoCampo.SOLICITANTE,
@@ -298,7 +324,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "areas",
-        index: 10,
+        index: 12,
         header: "AREAS",
         label: "Áreas",
         group: ENUM.GrupoCampo.GESTION,
@@ -311,7 +337,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "comentarioDemora",
-        index: 11,
+        index: 13,
         header: "COMENTARIO POR DEMORA DEL PROCESO",
         label: "Comentario por demora",
         group: ENUM.GrupoCampo.GESTION,
@@ -324,7 +350,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "tipoModificacion",
-        index: 12,
+        index: 14,
         header: "TIPO MODIFICACIÓN",
         label: "Tipo modificación",
         group: ENUM.GrupoCampo.CONTRATACION,
@@ -337,7 +363,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "tipoOrdenContractual",
-        index: 13,
+        index: 15,
         header: "TIPO ORDEN CONTRACTUAL",
         label: "Tipo orden contractual",
         group: ENUM.GrupoCampo.CONTRATACION,
@@ -351,7 +377,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "numeroOrden",
-        index: 14,
+        index: 16,
         header: "NUMERO DE ORDEN",
         label: "Número de orden",
         group: ENUM.GrupoCampo.CONTRATACION,
@@ -364,7 +390,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "tipoEmpresa",
-        index: 15,
+        index: 17,
         header: "TIPO DE EMPRESA",
         label: "Tipo de empresa",
         group: ENUM.GrupoCampo.CONTRATACION,
@@ -386,7 +412,7 @@ const SCHEMA = Object.freeze({
       // --- Revisión de documentos ---
       createFieldSchema_({
         name: "fechaRevisionDocumentos",
-        index: 16,
+        index: 18,
         header: "REVISION DOCUMENTOS",
         label: "Fecha revisión documentos",
         group: ENUM.GrupoCampo.HITOS,
@@ -400,7 +426,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkRevisionDocumentos",
-        index: 17,
+        index: 19,
         header: "REVISION DOCUMENTOS ✔",
         label: "Check revisión documentos",
         group: ENUM.GrupoCampo.HITOS,
@@ -415,7 +441,7 @@ const SCHEMA = Object.freeze({
       // --- CDP ---
       createFieldSchema_({
         name: "fechaCdp",
-        index: 18,
+        index: 20,
         header: "CDP",
         label: "Fecha CDP",
         group: ENUM.GrupoCampo.HITOS,
@@ -429,7 +455,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkCdp",
-        index: 19,
+        index: 21,
         header: "CDP ✔",
         label: "Check CDP",
         group: ENUM.GrupoCampo.HITOS,
@@ -444,7 +470,7 @@ const SCHEMA = Object.freeze({
       // --- Orden contractual ---
       createFieldSchema_({
         name: "fechaOrdenContractual",
-        index: 20,
+        index: 22,
         header: "ORDEN CONTRACTUAL",
         label: "Fecha orden contractual",
         group: ENUM.GrupoCampo.HITOS,
@@ -458,7 +484,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkOrdenContractual",
-        index: 21,
+        index: 23,
         header: "ORDEN CONTRACTUAL ✔",
         label: "Check orden contractual",
         group: ENUM.GrupoCampo.HITOS,
@@ -473,7 +499,7 @@ const SCHEMA = Object.freeze({
       // --- Envío a revisión ---
       createFieldSchema_({
         name: "fechaEnvioRevision",
-        index: 22,
+        index: 24,
         header: "ENVÍO A REVISIÓN",
         label: "Fecha envío a revisión",
         group: ENUM.GrupoCampo.HITOS,
@@ -487,7 +513,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkEnvioRevision",
-        index: 23,
+        index: 25,
         header: "ENVÍO A REVISIÓN ✔",
         label: "Check envío a revisión",
         group: ENUM.GrupoCampo.HITOS,
@@ -502,7 +528,7 @@ const SCHEMA = Object.freeze({
       // --- Aval jurídica ---
       createFieldSchema_({
         name: "fechaAvalJuridica",
-        index: 24,
+        index: 26,
         header: "AVAL JURIDICA",
         label: "Fecha aval jurídica",
         group: ENUM.GrupoCampo.HITOS,
@@ -516,7 +542,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkAvalJuridica",
-        index: 25,
+        index: 27,
         header: "AVAL JURIDICA ✔",
         label: "Check aval jurídica",
         group: ENUM.GrupoCampo.HITOS,
@@ -531,7 +557,7 @@ const SCHEMA = Object.freeze({
       // --- Aval jefe de unidad ---
       createFieldSchema_({
         name: "fechaAvalJefeUnidad",
-        index: 26,
+        index: 28,
         header: "AVAL JEFE DE UNIDAD",
         label: "Fecha aval jefe de unidad",
         group: ENUM.GrupoCampo.HITOS,
@@ -545,7 +571,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkAvalJefeUnidad",
-        index: 27,
+        index: 29,
         header: "AVAL JEFE DE UNIDAD ✔",
         label: "Check aval jefe de unidad",
         group: ENUM.GrupoCampo.HITOS,
@@ -560,7 +586,7 @@ const SCHEMA = Object.freeze({
       // --- Firma decanatura ---
       createFieldSchema_({
         name: "fechaFirmaDecanatura",
-        index: 28,
+        index: 30,
         header: "FIRMA DECANATURA",
         label: "Fecha firma decanatura",
         group: ENUM.GrupoCampo.HITOS,
@@ -574,7 +600,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkFirmaDecanatura",
-        index: 29,
+        index: 31,
         header: "FIRMA DECANATURA ✔",
         label: "Check firma decanatura",
         group: ENUM.GrupoCampo.HITOS,
@@ -589,7 +615,7 @@ const SCHEMA = Object.freeze({
       // --- Legalización ---
       createFieldSchema_({
         name: "fechaLegalizacion",
-        index: 30,
+        index: 32,
         header: "LEGALIZACION",
         label: "Fecha legalización",
         group: ENUM.GrupoCampo.HITOS,
@@ -603,7 +629,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkLegalizacion",
-        index: 31,
+        index: 33,
         header: "LEGALIZACION ✔",
         label: "Check legalización",
         group: ENUM.GrupoCampo.HITOS,
@@ -618,7 +644,7 @@ const SCHEMA = Object.freeze({
       // --- Notificación (par fecha+check; además integra el notificador externo) ---
       createFieldSchema_({
         name: "fechaNotificacion",
-        index: 32,
+        index: 34,
         header: "NOTIFICACIÓN",
         label: "Fecha notificación",
         group: ENUM.GrupoCampo.NOTIFICACION,
@@ -632,7 +658,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkNotificacion",
-        index: 33,
+        index: 35,
         header: "NOTIFICACIÓN ✔",
         label: "Check notificación",
         group: ENUM.GrupoCampo.NOTIFICACION,
@@ -651,7 +677,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "diasHabilesProceso",
-        index: 34,
+        index: 36,
         header: "DIAS HÁBILES DEL PROCESO",
         label: "Días hábiles del proceso",
         group: ENUM.GrupoCampo.TIEMPOS,
@@ -671,7 +697,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "fechaDevolucion",
-        index: 35,
+        index: 37,
         header: "DEVOLUCION",
         label: "Fecha devolución",
         group: ENUM.GrupoCampo.HITOS,
@@ -685,7 +711,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "checkDevolucion",
-        index: 36,
+        index: 38,
         header: "DEVOLUCION ✔",
         label: "Check devolución",
         group: ENUM.GrupoCampo.HITOS,
@@ -699,7 +725,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "tipoDevolucion",
-        index: 37,
+        index: 39,
         header: "TIPO DE DEVOLUCION",
         label: "Tipo de devolución",
         group: ENUM.GrupoCampo.GESTION,
@@ -718,7 +744,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "id",
-        index: 38,
+        index: 40,
         header: "ID",
         label: "Identificador interno",
         group: ENUM.GrupoCampo.IDENTIDAD,
@@ -733,7 +759,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "correo",
-        index: 39,
+        index: 41,
         header: "CORREO",
         label: "Correo del solicitante",
         group: ENUM.GrupoCampo.AUDITORIA,
@@ -747,7 +773,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "fechaEnvio",
-        index: 40,
+        index: 42,
         header: "FECHA ENVÍO",
         label: "Fecha de envío (marca temporal)",
         group: ENUM.GrupoCampo.AUDITORIA,
@@ -761,7 +787,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "estado",
-        index: 41,
+        index: 43,
         header: "ESTADO",
         label: "Estado",
         group: ENUM.GrupoCampo.GESTION,
@@ -777,7 +803,7 @@ const SCHEMA = Object.freeze({
 
       createFieldSchema_({
         name: "notificador",
-        index: 42,
+        index: 44,
         header: "NOTIFICADOR",
         label: "Número de notificador",
         group: ENUM.GrupoCampo.NOTIFICACION,

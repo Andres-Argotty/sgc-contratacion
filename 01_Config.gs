@@ -101,14 +101,42 @@ const CONFIG = Object.freeze({
   // ==========================================================================
   //  Reglas del radicado (NÚMERO DE PROCESO)
   // ==========================================================================
+  //  Formato acordado con el área:
+  //
+  //        <institucion>-<anio>-<area>-<consecutivo con ceros a la izquierda>
+  //
+  //  p.ej. con institucion = "UNAL-BOG", area = "FO", digits = 4 y el año
+  //  2027:  "UNAL-BOG-2027-FO-0001", "UNAL-BOG-2027-FO-0002", ...
+  //
+  //  El formato queda PARAMETRIZADO en el template de abajo para que cambiarlo
+  //  sea trivial (el año lo intercala RadicadoService con new Date().
+  //  getFullYear()). El marcador {consecutivo} ya viene con ceros a la izq.
+  // ==========================================================================
   radicado: Object.freeze({
 
-    // Prefijo configurable del número de proceso. El año se intercala en el
-    // formato final (ver RadicadoService / Controller). Mantener simple.
+    // Código de la institución / sede (parte fija inicial del radicado).
+    institucion: "UNAL-BOG",
+
+    // Código del área (Facultad de Odontología). Se mantiene "prefix" como
+    // alias por compatibilidad con llamadas previas.
+    area: "FO",
+
+    // Alias histórico del código de área (compatibilidad). No se usa en el
+    // nuevo formato salvo como respaldo.
     prefix: "FO",
 
     // Cantidad de dígitos del consecutivo (relleno con ceros a la izquierda).
     digits: 4,
+
+    // ------------------------------------------------------------------------
+    //  Plantilla del radicado. Marcadores reemplazados por RadicadoService:
+    //    {institucion} → CONFIG.radicado.institucion
+    //    {anio}        → año del sistema (new Date().getFullYear())
+    //    {area}        → CONFIG.radicado.area
+    //    {consecutivo} → consecutivo con ceros a la izquierda (digits)
+    //  Cambiar el orden/forma del radicado se reduce a editar esta plantilla.
+    // ------------------------------------------------------------------------
+    template: "{institucion}-{anio}-{area}-{consecutivo}",
 
 
     // ------------------------------------------------------------------------
@@ -140,7 +168,17 @@ const CONFIG = Object.freeze({
     bcc: "",
 
     // Asunto base de la notificación al contratista.
-    subject: "Notificación de proceso de contratación"
+    subject: "Notificación de proceso de contratación",
+
+    // ------------------------------------------------------------------------
+    //  Destinatario del correo de notificación.
+    //  TODO (pendiente de confirmar con el usuario): el formulario sólo captura
+    //  el correo del SOLICITANTE (idx 1), no el del contratista. Hoy el correo
+    //  del notificador se envía al correo disponible en la solicitud (el del
+    //  solicitante). Si el notificador debe ir al CONTRATISTA, falta capturar
+    //  su correo en el formulario. Ver NotificationService.
+    // ------------------------------------------------------------------------
+    enviarAlSolicitante: true
 
   }),
 
@@ -149,22 +187,33 @@ const CONFIG = Object.freeze({
   //  Integración con el archivo EXTERNO de notificadores
   // ==========================================================================
   //  El número de notificador se genera por FÓRMULA dentro de un libro de
-  //  Google Sheets APARTE (distinto a este). El sistema escribe en las
-  //  columnas B, C y D de la primera fila disponible; la fórmula del archivo
-  //  produce el consecutivo en la columna A; luego el sistema lee la columna A.
+  //  Google Sheets APARTE (distinto a este). Estructura del archivo externo:
+  //
+  //    A = NOTIFICADOR (fórmula, generado)   ← se LEE
+  //    B = FECHA       (la fecha del día en que se notifica)
+  //    C = CONCEPTO    (pendiente de definir; por ahora NO se escribe)
+  //    D = CONTRATISTA (nombre del contratista / proveedor / beneficiario)
+  //    E = SOLICITANTE (nombre del solicitante)
+  //
+  //  Mecánica: el sistema escribe B, D y E en la primera fila disponible; la
+  //  fórmula del archivo produce el consecutivo en la columna A de esa misma
+  //  fila (se dispara al escribir algo en la columna B); luego el sistema
+  //  fuerza el recálculo y lee la columna A con reintentos.
   // ==========================================================================
   notificador: Object.freeze({
 
+    // ID del libro externo de notificadores (provisto por el usuario).
+    spreadsheetId: "1gbRpD0bT0rLyIz6eArSzbg1nots5_R89uXXlsC93Gwk",
+
     // ------------------------------------------------------------------------
-    //  PENDIENTE: el usuario aún no tiene el ID del libro externo.
-    //  Debe completarse con el ID del spreadsheet de notificadores antes de
-    //  usar NotificadorService.generarNotificador(). Si queda vacío, el
+    //  Nombre de la pestaña dentro del libro externo donde viven las fórmulas.
+    //  TODO: el usuario no indicó el nombre exacto de la pestaña. Como el
+    //  archivo es formulado, este valor DEBE ajustarse al nombre real de la
+    //  hoja del libro externo (p.ej. "Hoja 1", "Notificadores", etc.) antes de
+    //  usar NotificadorService.generarNotificador(). Si no coincide, el
     //  servicio lanzará un Error explicativo.
     // ------------------------------------------------------------------------
-    spreadsheetId: "",
-
-    // Nombre de la hoja dentro del libro externo donde viven las fórmulas.
-    sheetName: "Notificadores"
+    sheetName: "Hoja 1"
 
   }),
 
@@ -256,8 +305,10 @@ function testConfig() {
     " | seguimiento=" + CONFIG.sheets.seguimiento +
     " | trazabilidad=" + CONFIG.sheets.trazabilidad);
 
-  Logger.log("Radicado   : prefix=" + CONFIG.radicado.prefix +
-    " | digits=" + CONFIG.radicado.digits);
+  Logger.log("Radicado   : institucion=" + CONFIG.radicado.institucion +
+    " | area=" + CONFIG.radicado.area +
+    " | digits=" + CONFIG.radicado.digits +
+    " | template=" + CONFIG.radicado.template);
 
   Logger.log("Fecha corte: " + Utilities.formatDate(
     CONFIG.radicado.fechaCorte, CONFIG.system.timezone, "yyyy-MM-dd"));
