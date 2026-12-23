@@ -1,0 +1,19 @@
+# ============================================================================
+#  .gitignore — SGC (Google Apps Script)
+# ----------------------------------------------------------------------------
+#  Proyecto Apps Script: los fuentes son archivos .gs versionados. Aquí sólo
+#  se ignoran artefactos temporales y locales que NO deben subirse.
+# ============================================================================
+
+# Archivos temporales de verificación de sintaxis (copias .js para node --check).
+*.tmp.js
+.verify/
+
+# Dependencias / credenciales locales de clasp (si se usa a futuro).
+node_modules/
+.clasprc.json
+.clasp.json
+
+# Sistema operativo / editor.
+.DS_Store
+Thumbs.db
