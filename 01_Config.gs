@@ -157,6 +157,39 @@ const CONFIG = Object.freeze({
 
 
   // ==========================================================================
+  //  Horario de atención del Área de Contratación
+  // ==========================================================================
+  //  Parametriza la franja de atención usada para:
+  //    · decidir si una solicitud entra DENTRO del horario (aviso informativo),
+  //    · trasladar la FECHA RADICADO al siguiente día hábil cuando corresponde.
+  //
+  //  Convención de días (coherente con el patrón "u" de Utilities.formatDate,
+  //  ISO-8601): 1 = lunes, 2 = martes, ..., 5 = viernes, 6 = sábado, 7 = domingo.
+  //  OJO: Date.getDay() usa otra convención (0 = domingo ... 6 = sábado); por
+  //  eso HorarioService resuelve finde/festivo vía DiasRadicacionService y usa
+  //  esta lista sólo como documentación del rango laboral.
+  //
+  //  Franja horaria [horaInicio, horaFin): horaInicio INCLUSIVO, horaFin
+  //  EXCLUSIVO. Con horaInicio = 8 y horaFin = 16, la atención va de 08:00 a
+  //  15:59 (hasta las 4:00 p. m., sin incluirlas).
+  //
+  //  Para cambiar el horario de atención basta con editar estos números.
+  // ==========================================================================
+  horario: Object.freeze({
+
+    // Hora de inicio de atención (INCLUSIVO). 8 = 08:00 a. m.
+    horaInicio: 8,
+
+    // Hora de fin de atención (EXCLUSIVO). 16 = hasta las 15:59 (4:00 p. m.).
+    horaFin: 16,
+
+    // Días laborales, convención ISO (1 = lunes ... 5 = viernes). Documentativo.
+    diasHabiles: [1, 2, 3, 4, 5]
+
+  }),
+
+
+  // ==========================================================================
   //  Parámetros de notificación por correo
   // ==========================================================================
   notifications: Object.freeze({

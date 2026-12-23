@@ -15,18 +15,22 @@
  *  FLUJO de processSolicitud_(e):
  *    1. Validar e.values y mapear a modelo con FormMapper.
  *    2. Generar el NÚMERO DE PROCESO con RadicadoService.
- *    3. Aplicar la REGLA DE FECHA DE CORTE para fijar FECHA RADICADO.
+ *    3. Fijar FECHA RADICADO: REGLA DE FECHA DE CORTE y, si procede, TRASLADO
+ *       por horario de atención (HorarioService).
  *    4. Fijar estado inicial = RADICADA.
  *    5. Calcular DÍAS DE RADICACIÓN iniciales (normalmente 0 al registrar).
  *    6. Insertar en la hoja con Database.insert.
+ *    7. Enviar el CORREO DE CONFIRMACIÓN (acuse de recibo) al solicitante, sin
+ *       romper el registro si el correo falla.
  *
  *  TODO (delegaciones futuras): al notificar al contratista se usará el
  *  NotificationService (correo) + NotificadorService (número externo); en ese
  *  momento el estado pasará a NOTIFICADA y, al confirmar el cierre, a
- *  FINALIZADA. Aquí NO se envía ninguna notificación.
+ *  FINALIZADA.
  *
  *  API pública:
- *    · Controller.onFormSubmit(e) → { success, row, solicitud } | { success:false, error }
+ *    · Controller.onFormSubmit(e) → { success, row, solicitud, notificacionConfirmacion }
+ *                                    | { success:false, error }
  * ============================================================================
  */
 
@@ -92,36 +96,39 @@ function processSolicitud_(e) {
     solicitud.numeroProceso = RadicadoService.generate();
 
 
-    // --- Paso 3: aplicar la REGLA DE FECHA DE CORTE ---
+    // --- Paso 3: fijar la FECHA RADICADO (corte + traslado por horario) ---
     // La marca temporal del formulario (fechaEnvio) puede venir como string
     // ("dd/MM/yyyy HH:mm:ss") o como Date. Se normaliza a Date.
     //
-    // Regla (configurable en CONFIG.radicado.fechaCorte, hoy 12/01/2027):
-    //   · si fechaEnvio <  fechaCorte → fechaRadicado = fechaCorte;
-    //   · si fechaEnvio >= fechaCorte → fechaRadicado = fechaEnvio.
-    var fechaEnvio = parsearFecha_(solicitud.fechaEnvio);
+    // Se aplican DOS reglas en este orden de prioridad:
+    //
+    //   (A) REGLA DE FECHA DE CORTE (CONFIG.radicado.fechaCorte, hoy 12/01/2027):
+    //       si fechaEnvio < fechaCorte → fechaRadicado = fechaCorte y NO se
+    //       aplica traslado (el 12/01/2027 ya es un martes hábil).
+    //
+    //   (B) TRASLADO POR HORARIO (sólo si fechaEnvio >= fechaCorte):
+    //       HorarioService.calcularFechaRadicado(fechaEnvio) aplica la tabla de
+    //       traslado (finde/festivo/>=16:00 → siguiente día hábil 08:00; día
+    //       hábil antes de las 8 o dentro de franja → instante real del envío).
+    var fechaEnvioNormalizada = parsearFecha_(solicitud.fechaEnvio) || new Date();
 
     var fechaCorte = CONFIG.radicado.fechaCorte;
 
     var fechaRadicado;
 
-    if (fechaEnvio && fechaEnvio.getTime() < fechaCorte.getTime()) {
+    if (fechaEnvioNormalizada.getTime() < fechaCorte.getTime()) {
 
+      // (A) Antes del corte: se fija el corte, sin traslado.
       fechaRadicado = new Date(fechaCorte.getTime());
-
-    } else if (fechaEnvio) {
-
-      fechaRadicado = fechaEnvio;
 
     } else {
 
-      // Si la marca temporal no se pudo interpretar, se usa "ahora" como
-      // salvaguarda para no dejar la solicitud sin fecha de radicado.
-      fechaRadicado = new Date();
+      // (B) En o después del corte: se aplica el traslado por horario.
+      fechaRadicado = HorarioService.calcularFechaRadicado(fechaEnvioNormalizada);
 
     }
 
-    solicitud.fechaEnvio = fechaEnvio || new Date();
+    solicitud.fechaEnvio = fechaEnvioNormalizada;
 
     solicitud.fechaRadicado = fechaRadicado;
 
@@ -148,9 +155,41 @@ function processSolicitud_(e) {
     var fila = Database.insert("solicitud", solicitud);
 
 
-    // TODO (futuro): aquí se integrarán NotificationService (correo al
-    // contratista) y NotificadorService (número del libro externo). Al
-    // notificar, el estado pasará a NOTIFICADA; al cerrar, a FINALIZADA.
+    // --- Paso 7: enviar el CORREO DE CONFIRMACIÓN (acuse de recibo) ---
+    // La solicitud YA está persistida; si el correo falla, NO debe deshacerse
+    // el registro. Por eso el envío va envuelto en try/catch y sólo afecta al
+    // campo informativo notificacionConfirmacion.
+    //
+    // El AVISO "fuera de horario" se decide con la fecha de ENVÍO REAL, NO con
+    // la fecha de radicado trasladada: queremos informar al solicitante cuándo
+    // entró su solicitud (p.ej. un sábado o antes de las 8 a. m.), no cuándo
+    // quedará radicada. Por eso usamos fueraDeHorarioParaAviso(fechaEnvio), que
+    // incluye el caso "antes de las 8" aunque ese caso NO traslade el radicado.
+    var notificacionConfirmacion = "OK";
+
+    try {
+
+      var fueraDeHorario =
+        HorarioService.fueraDeHorarioParaAviso(fechaEnvioNormalizada);
+
+      NotificationService.enviarConfirmacionRadicacion(
+        solicitud, { fueraDeHorario: fueraDeHorario });
+
+    } catch (errorCorreo) {
+
+      notificacionConfirmacion = "ERROR";
+
+      Logger.log("Controller.processSolicitud_ aviso: fallo al enviar la " +
+        "confirmación de radicación (la solicitud YA quedó registrada): " +
+        errorCorreo.message);
+
+    }
+
+
+    // TODO (futuro): al notificar al contratista se integrarán
+    // NotificationService.enviarNotificador (correo) y NotificadorService
+    // (número del libro externo). Al notificar, el estado pasará a NOTIFICADA;
+    // al cerrar, a FINALIZADA.
 
     return {
 
@@ -158,7 +197,9 @@ function processSolicitud_(e) {
 
       row: fila,
 
-      solicitud: solicitud
+      solicitud: solicitud,
+
+      notificacionConfirmacion: notificacionConfirmacion
 
     };
 
@@ -408,5 +449,100 @@ function testControllerFechaCorteDespues() {
   }
 
   Logger.log("=== fin testControllerFechaCorteDespues ===");
+
+}
+
+
+/**
+ * Prueba del TRASLADO por horario: solicitud enviada un SÁBADO (después del
+ * corte). Se espera que fechaRadicado caiga el LUNES siguiente a las 08:00:00.
+ *
+ * Sábado 2027-06-12 → lunes hábil 2027-06-14 08:00:00 (no es festivo).
+ *
+ * ADVERTENCIA: escribe en la hoja, consume un radicado e intenta enviar un
+ * correo de confirmación.
+ */
+function testControllerFueraHorario() {
+
+  Logger.log("=== testControllerFueraHorario ===");
+
+  var e = eventoOrdenNatural_("12/06/2027 11:00:00");   // sábado
+
+  var r = Controller.onFormSubmit(e);
+
+  if (r.success) {
+
+    var fr = r.solicitud.fechaRadicado;
+
+    var ok =
+      fr.getFullYear() === 2027 &&
+      fr.getMonth() === 5 &&     // junio (0-indexado)
+      fr.getDate() === 14 &&     // lunes
+      fr.getHours() === 8 &&
+      fr.getMinutes() === 0;
+
+    Logger.log("fechaEnvio   : 12/06/2027 11:00 (sábado)");
+
+    Logger.log("fechaRadicado: " + fr);
+
+    Logger.log("¿= lunes 14/06/2027 08:00?: " + (ok ? "SÍ (OK)" : "NO (ERROR)"));
+
+    Logger.log("notificacionConfirmacion: " + r.notificacionConfirmacion);
+
+  } else {
+
+    Logger.log("error       : " + r.error);
+
+  }
+
+  Logger.log("=== fin testControllerFueraHorario ===");
+
+}
+
+
+/**
+ * Prueba del caso DENTRO de horario: solicitud enviada un MARTES a las 10:00
+ * (después del corte). Se espera que fechaRadicado = instante real del envío.
+ *
+ * Martes 2027-06-15 10:00 → fechaRadicado = 2027-06-15 10:00:00.
+ *
+ * ADVERTENCIA: escribe en la hoja, consume un radicado e intenta enviar un
+ * correo de confirmación.
+ */
+function testControllerDentroHorario() {
+
+  Logger.log("=== testControllerDentroHorario ===");
+
+  var e = eventoOrdenNatural_("15/06/2027 10:00:00");   // martes, en horario
+
+  var r = Controller.onFormSubmit(e);
+
+  if (r.success) {
+
+    var fr = r.solicitud.fechaRadicado;
+
+    var ok =
+      fr.getFullYear() === 2027 &&
+      fr.getMonth() === 5 &&     // junio
+      fr.getDate() === 15 &&
+      fr.getHours() === 10 &&
+      fr.getMinutes() === 0;
+
+    Logger.log("fechaEnvio   : 15/06/2027 10:00 (martes)");
+
+    Logger.log("fechaRadicado: " + fr);
+
+    Logger.log("¿= 15/06/2027 10:00 (instante real)?: " +
+      (ok ? "SÍ (OK)" : "NO (ERROR)"));
+
+    Logger.log("notificacionConfirmacion: " + r.notificacionConfirmacion);
+
+  } else {
+
+    Logger.log("error       : " + r.error);
+
+  }
+
+  Logger.log("=== fin testControllerDentroHorario ===");
 
 }
