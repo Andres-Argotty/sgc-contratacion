@@ -15,17 +15,27 @@
  *  p.ej. con institucion = "UNAL-BOG", area = "FO", digits = 4 y el año 2027:
  *        "UNAL-BOG-2027-FO-0001", "UNAL-BOG-2027-FO-0002", ...
  *
- *  El consecutivo vive en PropertiesService (clave CONFIG.properties.
- *  radicadoCounter) y toda la operación se protege con LockService para evitar
- *  que dos ejecuciones concurrentes obtengan el mismo número.
+ *  El AÑO proviene de CONFIG.radicado.anio (vigencia FIJA, no de new Date()).
  *
- *  NOTA sobre el reinicio anual: el contador es GLOBAL (no se reinicia por año
- *  automáticamente). El año sólo se intercala en el formato visible. Si el área
- *  requiere reiniciar el consecutivo cada año, se añadirá esa regla aquí sin
- *  afectar al resto de capas.
+ *  El consecutivo vive en PropertiesService en una propiedad POR AÑO cuyo
+ *  nombre se construye con nombrePropiedadContador_(anio):
+ *
+ *        CONFIG.properties.radicadoCounter + "_" + CONFIG.radicado.anio
+ *
+ *  (p.ej. "SGC_RADICADO_COUNTER_2027"). Toda la operación se protege con
+ *  LockService para evitar que dos ejecuciones concurrentes obtengan el mismo
+ *  número.
+ *
+ *  REINICIO ANUAL AUTOMÁTICO: al cambiar CONFIG.radicado.anio a una nueva
+ *  vigencia (p.ej. de 2027 a 2028), el contador se lee de una propiedad nueva
+ *  ("..._2028") que aún no existe, por lo que arranca en 0 y el primer
+ *  generate() de esa vigencia produce 0001. El contador del año anterior queda
+ *  intacto en su propia propiedad, sin intervención manual.
  *
  *  API pública:
- *    · RadicadoService.generate() → string  número de proceso único.
+ *    · RadicadoService.generate()             → string  número de proceso único.
+ *    · RadicadoService.reiniciarContadorAnio(anio) → void  reinicio manual
+ *      (normalmente innecesario por el reinicio automático).
  * ============================================================================
  */
 
@@ -47,6 +57,25 @@ const RadicadoService = Object.freeze({
   generate: function () {
 
     return generarRadicado_();
+
+  },
+
+
+  /**
+   * Reinicia manualmente el contador de un año a 0 (el siguiente radicado de
+   * esa vigencia será 0001).
+   *
+   * NOTA: normalmente NO hace falta llamarla. El reinicio por año es
+   * automático: al cambiar CONFIG.radicado.anio a una vigencia nueva, su
+   * propiedad de contador no existe todavía y arranca sola en 0001. Esta
+   * función existe sólo para un reinicio manual explícito.
+   *
+   * @param {number} [anio] Año a reiniciar. Por defecto CONFIG.radicado.anio.
+   * @return {void}
+   */
+  reiniciarContadorAnio: function (anio) {
+
+    reiniciarContadorAnio_(anio);
 
   }
 
@@ -83,23 +112,15 @@ function generarRadicado_() {
 
   try {
 
-    var props = PropertiesService.getScriptProperties();
+    var anio = CONFIG.radicado.anio;
 
-    var clave = CONFIG.properties.radicadoCounter;
-
-    // Leer el contador actual (0 si nunca se ha inicializado).
-    var actual = parseInt(props.getProperty(clave), 10);
-
-    if (isNaN(actual) || actual < 0) {
-
-      actual = 0;
-
-    }
-
-    var siguiente = actual + 1;
+    // El contador vive en una propiedad POR AÑO. Si la propiedad del año
+    // configurado no existe (primera vez en esa vigencia), arranca en 0 → el
+    // primer radicado del año será 0001 (reinicio anual automático).
+    var siguiente = getRadicadoCounter_(anio) + 1;
 
     // Persistir el nuevo valor antes de liberar el bloqueo.
-    props.setProperty(clave, String(siguiente));
+    saveRadicadoCounter_(anio, siguiente);
 
     return formatearRadicado_(siguiente);
 
@@ -109,6 +130,81 @@ function generarRadicado_() {
     lock.releaseLock();
 
   }
+
+}
+
+
+/**
+ * Construye el nombre de la propiedad de PropertiesService donde vive el
+ * contador del año indicado. Convención: prefijo base + "_" + año.
+ *
+ * @param {number} anio Año de la vigencia.
+ * @return {string} Nombre de la propiedad (p.ej. "SGC_RADICADO_COUNTER_2027").
+ * @private
+ */
+function nombrePropiedadContador_(anio) {
+
+  return CONFIG.properties.radicadoCounter + "_" + anio;
+
+}
+
+
+/**
+ * Lee el contador actual del año indicado desde PropertiesService.
+ *
+ * @param {number} anio Año de la vigencia.
+ * @return {number} Valor actual del contador (0 si la propiedad no existe).
+ * @private
+ */
+function getRadicadoCounter_(anio) {
+
+  var props = PropertiesService.getScriptProperties();
+
+  var clave = nombrePropiedadContador_(anio);
+
+  var actual = parseInt(props.getProperty(clave), 10);
+
+  if (isNaN(actual) || actual < 0) {
+
+    actual = 0;
+
+  }
+
+  return actual;
+
+}
+
+
+/**
+ * Guarda el contador del año indicado en PropertiesService.
+ *
+ * @param {number} anio  Año de la vigencia.
+ * @param {number} valor Nuevo valor del contador.
+ * @return {void}
+ * @private
+ */
+function saveRadicadoCounter_(anio, valor) {
+
+  var props = PropertiesService.getScriptProperties();
+
+  props.setProperty(nombrePropiedadContador_(anio), String(valor));
+
+}
+
+
+/**
+ * Reinicia a 0 el contador del año indicado (uso manual; ver nota en la API
+ * pública RadicadoService.reiniciarContadorAnio).
+ *
+ * @param {number} [anio] Año a reiniciar. Por defecto CONFIG.radicado.anio.
+ * @return {void}
+ * @private
+ */
+function reiniciarContadorAnio_(anio) {
+
+  var objetivo = anio || CONFIG.radicado.anio;
+
+  saveRadicadoCounter_(objetivo, 0);
 
 }
 
@@ -127,7 +223,8 @@ function formatearRadicado_(consecutivo) {
 
   var digitos = r.digits;
 
-  var anio = new Date().getFullYear();
+  // El año es FIJO/configurable (vigencia), no se deriva de new Date().
+  var anio = r.anio;
 
   var numero = rellenarCeros_(consecutivo, digitos);
 
@@ -172,24 +269,40 @@ function rellenarCeros_(numero, longitud) {
 
 
 /**
- * Genera dos radicados consecutivos y verifica que sean distintos.
+ * Prueba de SOLO LECTURA del radicado.
  *
- * ADVERTENCIA: incrementa realmente el contador persistente.
+ * NO incrementa ni persiste el contador: lee el contador actual del año
+ * configurado (CONFIG.radicado.anio) y muestra qué radicado saldría en el
+ * próximo generate(). Es seguro ejecutarla sin "gastar" el consecutivo.
+ *
+ * Reporta:
+ *   · el año (vigencia) configurado,
+ *   · el nombre de la propiedad del contador para ese año,
+ *   · el contador actual almacenado,
+ *   · el radicado que generaría el PRÓXIMO generate() (sin guardarlo).
  */
-function testRadicadoService() {
+function testRadicado() {
 
-  Logger.log("=== testRadicadoService ===");
+  Logger.log("=== testRadicado (SOLO LECTURA) ===");
 
-  var r1 = RadicadoService.generate();
+  var anio = CONFIG.radicado.anio;
 
-  var r2 = RadicadoService.generate();
+  var clave = nombrePropiedadContador_(anio);
 
-  Logger.log("Radicado 1: " + r1);
+  var actual = getRadicadoCounter_(anio);
 
-  Logger.log("Radicado 2: " + r2);
+  var proximo = formatearRadicado_(actual + 1);
 
-  Logger.log("¿Distintos?: " + (r1 !== r2 ? "SÍ (OK)" : "NO (ERROR)"));
+  Logger.log("Año (vigencia)        : " + anio);
 
-  Logger.log("=== fin testRadicadoService ===");
+  Logger.log("Propiedad del contador: " + clave);
+
+  Logger.log("Contador actual       : " + actual);
+
+  Logger.log("Próximo radicado      : " + proximo + "  (NO persistido)");
+
+  Logger.log("NOTA: esta prueba es de SOLO LECTURA; no incrementa el contador.");
+
+  Logger.log("=== fin testRadicado ===");
 
 }

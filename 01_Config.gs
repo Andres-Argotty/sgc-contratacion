@@ -92,7 +92,22 @@ const CONFIG = Object.freeze({
   // ==========================================================================
   properties: Object.freeze({
 
-    // Clave del contador del número de proceso (radicado).
+    // ------------------------------------------------------------------------
+    //  Clave del contador del número de proceso (radicado).
+    //
+    //  IMPORTANTE: este valor ya NO es el nombre de una propiedad única global.
+    //  Ahora funciona como PREFIJO BASE: el contador se guarda POR AÑO en una
+    //  propiedad cuyo nombre se construye como:
+    //
+    //        radicadoCounter + "_" + CONFIG.radicado.anio
+    //
+    //  p.ej. para 2027 la propiedad real es "SGC_RADICADO_COUNTER_2027", para
+    //  2028 será "SGC_RADICADO_COUNTER_2028", etc. Así cada vigencia tiene su
+    //  propio consecutivo y el reinicio anual es automático (ver
+    //  RadicadoService.nombrePropiedadContador_). La propiedad global antigua
+    //  "SGC_RADICADO_COUNTER" (sin sufijo de año) queda en desuso pero no se
+    //  elimina aquí para no romper configuraciones previas.
+    // ------------------------------------------------------------------------
     radicadoCounter: "SGC_RADICADO_COUNTER"
 
   }),
@@ -109,10 +124,23 @@ const CONFIG = Object.freeze({
   //  2027:  "UNAL-BOG-2027-FO-0001", "UNAL-BOG-2027-FO-0002", ...
   //
   //  El formato queda PARAMETRIZADO en el template de abajo para que cambiarlo
-  //  sea trivial (el año lo intercala RadicadoService con new Date().
-  //  getFullYear()). El marcador {consecutivo} ya viene con ceros a la izq.
+  //  sea trivial (el año lo intercala RadicadoService leyendo CONFIG.radicado.
+  //  anio). El marcador {consecutivo} ya viene con ceros a la izquierda.
   // ==========================================================================
   radicado: Object.freeze({
+
+    // ------------------------------------------------------------------------
+    //  Año / vigencia del radicado.
+    //
+    //  Es la ÚNICA fuente del año en el número de proceso: NO se deriva de
+    //  new Date(), sino que se fija aquí explícitamente. Para pasar a la
+    //  siguiente vigencia, cambie este valor (p.ej. de 2027 a 2028); el
+    //  consecutivo se reiniciará AUTOMÁTICAMENTE en 0001 para el nuevo año,
+    //  porque el contador se guarda en una propiedad distinta por año (ver
+    //  CONFIG.properties.radicadoCounter y RadicadoService). El contador del
+    //  año anterior queda preservado en su propia propiedad.
+    // ------------------------------------------------------------------------
+    anio: 2027,
 
     // Código de la institución / sede (parte fija inicial del radicado).
     institucion: "UNAL-BOG",
@@ -131,7 +159,7 @@ const CONFIG = Object.freeze({
     // ------------------------------------------------------------------------
     //  Plantilla del radicado. Marcadores reemplazados por RadicadoService:
     //    {institucion} → CONFIG.radicado.institucion
-    //    {anio}        → año del sistema (new Date().getFullYear())
+    //    {anio}        → CONFIG.radicado.anio (vigencia fija, no new Date())
     //    {area}        → CONFIG.radicado.area
     //    {consecutivo} → consecutivo con ceros a la izquierda (digits)
     //  Cambiar el orden/forma del radicado se reduce a editar esta plantilla.
@@ -338,7 +366,8 @@ function testConfig() {
     " | seguimiento=" + CONFIG.sheets.seguimiento +
     " | trazabilidad=" + CONFIG.sheets.trazabilidad);
 
-  Logger.log("Radicado   : institucion=" + CONFIG.radicado.institucion +
+  Logger.log("Radicado   : anio=" + CONFIG.radicado.anio +
+    " | institucion=" + CONFIG.radicado.institucion +
     " | area=" + CONFIG.radicado.area +
     " | digits=" + CONFIG.radicado.digits +
     " | template=" + CONFIG.radicado.template);
