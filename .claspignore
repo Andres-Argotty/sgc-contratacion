@@ -1,0 +1,21 @@
+# ============================================================================
+#  .claspignore — SGC (Google Apps Script)
+# ----------------------------------------------------------------------------
+#  Patrones (sintaxis tipo .gitignore) de archivos que `clasp push` NO debe
+#  subir al proyecto de Apps Script. Lo listado aquí se EXCLUYE del push.
+# ============================================================================
+
+# Sistema anterior archivado: NO debe desplegarse junto al SGC para evitar
+# dobles notificaciones y dobles radicados. Ver legacy/README.md.
+legacy/**
+
+# Artefactos temporales de verificación de sintaxis (copias .js para node --check).
+*.tmp.js
+.verify/**
+
+# Dependencias / metadatos locales que no son fuentes de Apps Script.
+node_modules/**
+.git/**
+.gitignore
+.claspignore
+**/README.md
