@@ -27,11 +27,11 @@
  *  fila entre ejecuciones concurrentes.
  *
  *  --------------------------------------------------------------------------
- *  PENDIENTES por definir con el usuario (documentados en el código):
- *    (1) CONFIG.notificador.sheetName es un valor por defecto ("Hoja 1"); debe
- *        ajustarse al nombre REAL de la pestaña del libro externo.
- *    (2) La columna C = CONCEPTO todavía no está definida; por ahora NO se
- *        escribe (queda vacía). Cuando se defina, se añadirá aquí.
+ *  DECISIONES CONFIRMADAS POR EL ÁREA (documentadas en el código):
+ *    (1) CONFIG.notificador.sheetName = "Notificación Legalización" (nombre
+ *        real de la pestaña del libro externo).
+ *    (2) La columna C = CONCEPTO se deja vacía por ahora por decisión del área;
+ *        NO se escribe. Si más adelante se define un concepto, se añadirá aquí.
  *  --------------------------------------------------------------------------
  * ============================================================================
  */
@@ -48,7 +48,7 @@ const NotificadorService = Object.freeze({
   /**
    * Genera un número de notificador escribiendo FECHA (col B), CONTRATISTA
    * (col D) y SOLICITANTE (col E) en el libro externo y leyendo de vuelta la
-   * columna A. La columna C (CONCEPTO) se deja vacía (pendiente de definir).
+   * columna A. La columna C (CONCEPTO) se deja vacía por decisión del área.
    *
    * @param {{fecha: (Date|string), contratista: string, solicitante: string}}
    *     datos Datos a escribir en el libro externo:
@@ -124,7 +124,7 @@ const NotificadorService = Object.freeze({
 
 
       // --- Escribir B (FECHA) y D/E (CONTRATISTA/SOLICITANTE) en esa fila ---
-      // La columna C (CONCEPTO) se deja intencionalmente SIN escribir.
+      // La columna C (CONCEPTO) se deja vacía por decisión del área (sin escribir).
       //   B = 2 (FECHA)
       //   D = 4 (CONTRATISTA)
       //   E = 5 (SOLICITANTE)

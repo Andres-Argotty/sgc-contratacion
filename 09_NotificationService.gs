@@ -12,20 +12,18 @@
  *  HTML, MailApp.sendEmail con htmlBody).
  *
  *  --------------------------------------------------------------------------
- *  TODO (ambigüedad pendiente de confirmar con el usuario):
- *    El formulario sólo captura el correo del SOLICITANTE (idx 1 → campo
- *    "correo" del Schema), NO el del contratista. El usuario pidió "enviar un
- *    correo con ese notificador para el contratista", pero HOY el único correo
- *    disponible en la solicitud es el del solicitante.
+ *  DESTINATARIO (decisión confirmada por el área):
+ *    El correo del notificador se envía al SOLICITANTE. El formulario sólo
+ *    captura el correo del SOLICITANTE (idx 1 → campo "correo" del Schema), y
+ *    ese es el destinatario acordado.
  *
- *    Comportamiento actual: enviarNotificador(solicitud, datos) usa como
- *    destinatario, en este orden:
+ *    enviarNotificador(solicitud, datos) resuelve el destinatario, en este
+ *    orden:
  *      (1) datos.destinatario si se pasa explícitamente;
  *      (2) el campo "correo" de la solicitud (el del solicitante).
  *
- *    Si el notificador DEBE ir al contratista, falta capturar el correo del
- *    contratista en el formulario y agregar un campo al Schema. Mientras tanto,
- *    el correo llega al solicitante.
+ *    Si en el futuro el notificador debiera ir al CONTRATISTA, habría que
+ *    capturar su correo en el formulario y agregar un campo al Schema.
  *  --------------------------------------------------------------------------
  *
  *  API pública:
@@ -82,7 +80,7 @@ function enviarCorreoNotificador_(solicitud, datos) {
 
   solicitud = solicitud || {};
 
-  // --- Resolver destinatario (ver TODO de la cabecera) ---
+  // --- Resolver destinatario: va al SOLICITANTE (decisión del área) ---
   var destinatario = limpiarCorreo_(datos.destinatario) ||
     limpiarCorreo_(solicitud.correo);
 

@@ -172,11 +172,12 @@ const CONFIG = Object.freeze({
 
     // ------------------------------------------------------------------------
     //  Destinatario del correo de notificación.
-    //  TODO (pendiente de confirmar con el usuario): el formulario sólo captura
-    //  el correo del SOLICITANTE (idx 1), no el del contratista. Hoy el correo
-    //  del notificador se envía al correo disponible en la solicitud (el del
-    //  solicitante). Si el notificador debe ir al CONTRATISTA, falta capturar
-    //  su correo en el formulario. Ver NotificationService.
+    //  DECISIÓN DEL ÁREA (confirmada): el correo del notificador se envía al
+    //  SOLICITANTE. El formulario sólo captura el correo del solicitante
+    //  (idx 1 → campo "correo" del Schema), y ese es el destinatario acordado.
+    //  Si en el futuro se quisiera notificar al CONTRATISTA, habría que
+    //  capturar su correo en el formulario y agregar un campo al Schema.
+    //  Ver NotificationService.
     // ------------------------------------------------------------------------
     enviarAlSolicitante: true
 
@@ -191,7 +192,7 @@ const CONFIG = Object.freeze({
   //
   //    A = NOTIFICADOR (fórmula, generado)   ← se LEE
   //    B = FECHA       (la fecha del día en que se notifica)
-  //    C = CONCEPTO    (pendiente de definir; por ahora NO se escribe)
+  //    C = CONCEPTO    (se deja vacía por ahora por decisión del área)
   //    D = CONTRATISTA (nombre del contratista / proveedor / beneficiario)
   //    E = SOLICITANTE (nombre del solicitante)
   //
@@ -207,13 +208,12 @@ const CONFIG = Object.freeze({
 
     // ------------------------------------------------------------------------
     //  Nombre de la pestaña dentro del libro externo donde viven las fórmulas.
-    //  TODO: el usuario no indicó el nombre exacto de la pestaña. Como el
-    //  archivo es formulado, este valor DEBE ajustarse al nombre real de la
-    //  hoja del libro externo (p.ej. "Hoja 1", "Notificadores", etc.) antes de
-    //  usar NotificadorService.generarNotificador(). Si no coincide, el
-    //  servicio lanzará un Error explicativo.
+    //  CONFIRMADO POR EL ÁREA: la pestaña se llama "Notificación Legalización".
+    //  Si el nombre de la hoja externa cambiara, este valor debe ajustarse al
+    //  nombre real; de lo contrario NotificadorService.generarNotificador()
+    //  lanzará un Error explicativo.
     // ------------------------------------------------------------------------
-    sheetName: "Hoja 1"
+    sheetName: "Notificación Legalización"
 
   }),
 
